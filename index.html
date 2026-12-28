@@ -1,0 +1,596 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Bus Booking System</title>
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #1e3a8a;
+            margin-bottom: 10px;
+        }
+
+        .route {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        .bus-details {
+            background: #eff6ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            line-height: 2;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        h2 {
+            margin: 20px 0;
+            color: #1e3a8a;
+        }
+
+        .seat-layout {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .seat {
+            padding: 14px 5px;
+            border: none;
+            border-radius: 7px;
+            background: #22c55e;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .seat:hover {
+            opacity: 0.8;
+        }
+
+        .seat.selected {
+            background: #2563eb;
+        }
+
+        .seat.booked {
+            background: #ef4444;
+            cursor: not-allowed;
+        }
+
+        .seat-counter {
+            background: #64748b;
+            cursor: not-allowed;
+        }
+
+        .legend {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .legend span {
+            font-size: 14px;
+        }
+
+        .color {
+            display: inline-block;
+            width: 13px;
+            height: 13px;
+            border-radius: 3px;
+            margin-right: 5px;
+        }
+
+        .summary {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 10px;
+            line-height: 2;
+            margin-top: 20px;
+        }
+
+        .book-btn {
+            width: 100%;
+            padding: 15px;
+            background: #1e3a8a;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .book-btn:hover {
+            background: #2563eb;
+        }
+
+        #message {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            line-height: 1.8;
+            display: none;
+        }
+
+        @media(max-width: 500px) {
+            .container {
+                padding: 15px;
+            }
+
+            .seat-layout {
+                gap: 7px;
+            }
+
+            .seat {
+                padding: 12px 2px;
+                font-size: 12px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>BUS BOOKING SYSTEM</h1>
+
+    <p class="route">Akkaraipattu - Jaffna</p>
+
+    <!-- Bus Details -->
+
+    <div class="bus-details">
+
+        <h2>Bus Details</h2>
+
+        <p>Bus Type: Normal Bus</p>
+        <p>Route Number: 86</p>
+        <p>Schedule ID: JF86-1800-AJK</p>
+        <p>Departure: 18:00</p>
+        <p>Arrival: 03:30</p>
+        <p>Duration: 09:30 Hours</p>
+        <p>Ticket Price: Rs. 2,107</p>
+
+    </div>
+
+    <!-- Passenger Details -->
+
+    <h2>Passenger Details</h2>
+
+    <div class="form-group">
+
+        <label>Passenger Name</label>
+
+        <input type="text" id="passengerName"
+        placeholder="Enter Passenger Name">
+
+    </div>
+
+    <div class="form-group">
+
+        <label>Phone Number</label>
+
+        <input type="tel" id="phone"
+        placeholder="Enter Phone Number">
+
+    </div>
+
+    <div class="form-group">
+
+        <label>Journey Date</label>
+
+        <input type="date" id="journeyDate">
+
+    </div>
+
+    <!-- Seat Selection -->
+
+    <h2>Select Your Seats</h2>
+
+    <div class="legend">
+
+        <span>
+            <i class="color" style="background:#22c55e"></i>
+            Available
+        </span>
+
+        <span>
+            <i class="color" style="background:#2563eb"></i>
+            Selected
+        </span>
+
+        <span>
+            <i class="color" style="background:#ef4444"></i>
+            Booked
+        </span>
+
+        <span>
+            <i class="color" style="background:#64748b"></i>
+            Counter
+        </span>
+
+    </div>
+
+    <div class="seat-layout" id="seatLayout">
+
+    </div>
+
+    <!-- Booking Summary -->
+
+    <h2>Booking Summary</h2>
+
+    <div class="summary">
+
+        <p>Selected Seats:
+            <span id="selectedSeats">None</span>
+        </p>
+
+        <p>Total Seats:
+            <span id="totalSeats">0</span>
+        </p>
+
+        <p>Ticket Price: Rs. 2,107</p>
+
+        <h3>Total Amount: Rs.
+            <span id="totalAmount">0</span>
+        </h3>
+
+    </div>
+
+    <button class="book-btn" onclick="confirmBooking()">
+        Confirm Booking
+    </button>
+
+    <div id="message"></div>
+
+</div>
+
+
+<script>
+
+    // Bus Information
+
+    let totalSeats = 54;
+
+    let ticketPrice = 2107;
+
+    let selectedSeats = ",";
+
+    let selectedCount = 0;
+
+    // Counter Seats
+
+    let counterSeats = [1, 2, 3, 4, 5, 6, 7,
+                        47, 48, 49, 50, 51, 52, 53, 54];
+
+    // Set Minimum Date
+
+    let today = new Date();
+
+    let year = today.getFullYear();
+
+    let month = String(today.getMonth() + 1).padStart(2, "0");
+
+    let day = String(today.getDate()).padStart(2, "0");
+
+    let todayDate = year + "-" + month + "-" + day;
+
+    document.getElementById("journeyDate").min = todayDate;
+
+    document.getElementById("journeyDate").value = todayDate;
+
+
+    // Display Seats
+
+    function displaySeats() {
+
+        let seatLayout = document.getElementById("seatLayout");
+
+        seatLayout.innerHTML = "";
+
+        let date = document.getElementById("journeyDate").value;
+
+        selectedSeats = ",";
+
+        selectedCount = 0;
+
+        updateSummary();
+
+        for (let i = 1; i <= totalSeats; i++) {
+
+            let seat = document.createElement("button");
+
+            seat.innerText = i;
+
+            seat.className = "seat";
+
+            // Check Counter Seats
+
+            let isCounter = false;
+
+            for (let j = 0; j < counterSeats.length; j++) {
+
+                if (counterSeats[j] == i) {
+
+                    isCounter = true;
+
+                }
+
+            }
+
+            if (isCounter == true) {
+
+                seat.className = "seat seat-counter";
+
+                seat.disabled = true;
+
+            }
+
+            // Check Already Booked Seats
+
+            else if (localStorage.getItem("bus_" + date + "_" + i) == "booked") {
+
+                seat.className = "seat booked";
+
+                seat.disabled = true;
+
+            }
+
+            // Available Seats
+
+            else {
+
+                seat.onclick = function() {
+
+                    selectSeat(i, seat);
+
+                };
+
+            }
+
+            seatLayout.appendChild(seat);
+
+        }
+
+    }
+
+
+    // Select Seat
+
+    function selectSeat(seatNumber, seatElement) {
+
+        let seatCode = "," + seatNumber + ",";
+
+        if (selectedSeats.indexOf(seatCode) != -1) {
+
+            selectedSeats = selectedSeats.replace(seatCode, ",");
+
+            selectedCount--;
+
+            seatElement.classList.remove("selected");
+
+        }
+
+        else {
+
+            selectedSeats += seatNumber + ",";
+
+            selectedCount++;
+
+            seatElement.classList.add("selected");
+
+        }
+
+        updateSummary();
+
+    }
+
+
+    // Update Booking Summary
+
+    function updateSummary() {
+
+        document.getElementById("selectedSeats").innerText =
+            selectedSeats == "," ? "None" : selectedSeats.slice(1, -1);
+
+        document.getElementById("totalSeats").innerText = selectedCount;
+
+        document.getElementById("totalAmount").innerText =
+            selectedCount * ticketPrice;
+
+    }
+
+
+    // Confirm Booking
+
+    function confirmBooking() {
+
+        let name = document.getElementById("passengerName").value;
+
+        let phone = document.getElementById("phone").value;
+
+        let date = document.getElementById("journeyDate").value;
+
+        let message = document.getElementById("message");
+
+        if (name.trim() == "") {
+
+            alert("Please Enter Passenger Name!");
+
+            return;
+
+        }
+
+        if (phone.trim() == "") {
+
+            alert("Please Enter Phone Number!");
+
+            return;
+
+        }
+
+        if (!/^[0-9]{10}$/.test(phone)) {
+
+            alert("Please Enter a Valid 10 Digit Phone Number!");
+
+            return;
+
+        }
+
+        if (date == "") {
+
+            alert("Please Select Journey Date!");
+
+            return;
+
+        }
+
+        if (date < todayDate) {
+
+            alert("Please Select a Valid Journey Date!");
+
+            return;
+
+        }
+
+        if (selectedCount == 0) {
+
+            alert("Please Select At Least One Seat!");
+
+            return;
+
+        }
+
+        // Save Booked Seats
+
+        for (let i = 1; i <= totalSeats; i++) {
+
+            if (selectedSeats.indexOf("," + i + ",") != -1) {
+
+                localStorage.setItem("bus_" + date + "_" + i, "booked");
+
+            }
+
+        }
+
+        // Booking Confirmation
+
+        let amount = selectedCount * ticketPrice;
+
+        message.style.display = "block";
+
+        message.style.background = "#dcfce7";
+
+        message.style.color = "#166534";
+
+        message.innerHTML =
+
+            "<h2>Booking Successful!</h2>" +
+
+            "<p>Passenger: " + escapeHTML(name) + "</p>" +
+
+            "<p>Phone: " + escapeHTML(phone) + "</p>" +
+
+            "<p>Journey Date: " + date + "</p>" +
+
+            "<p>Selected Seats: " + selectedSeats.slice(1, -1) + "</p>" +
+
+            "<p>Total Seats: " + selectedCount + "</p>" +
+
+            "<h3>Total Amount: Rs. " + amount + "</h3>";
+
+        // Reset Selection
+
+        selectedSeats = ",";
+
+        selectedCount = 0;
+
+        displaySeats();
+
+        document.getElementById("passengerName").value = "";
+
+        document.getElementById("phone").value = "";
+
+        window.scrollTo(0, document.body.scrollHeight);
+
+    }
+
+    function escapeHTML(value) {
+
+        return value.replace(/[&<>"']/g, function(character) {
+
+            if (character == "&") return "&amp;";
+            if (character == "<") return "&lt;";
+            if (character == ">") return "&gt;";
+            if (character == '"') return "&quot;";
+            return "&#39;";
+
+        });
+
+    }
+
+
+    // Change Journey Date
+
+    document.getElementById("journeyDate").onchange = function() {
+
+        displaySeats();
+
+        document.getElementById("message").style.display = "none";
+
+    };
+
+
+    // Initial Display
+
+    displaySeats();
+
+</script>
+
+</body>
+</html>
